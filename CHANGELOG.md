@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/mad01/d-man/compare/v0.10.3...v0.11.0) (2026-12-19)
+
+
+### Features
+
+* build, test and release d-man as its own module ([#1](https://github.com/mad01/d-man/issues/1)) ([59c8294](https://github.com/mad01/d-man/commit/59c8294106b077da3a4c24de9701ae0e55ea84c2))
+
 ## [0.10.3](https://github.com/mad01/thismoon/compare/d-man/v0.10.2...d-man/v0.10.3) (2026-12-18)
 
 
