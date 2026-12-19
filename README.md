@@ -258,5 +258,7 @@ on a new machine.
 - [operating](operating.md): runtime behavior, failure modes, first moves
 - [why](why.md): why this component exists
 - [config](config.md): configuration reference
+- [releasing](docs/releasing.md): how a release is cut, and how to verify a
+  download with cosign
 - [decision records](docs/adr/): why the recipe, the config paths and the
   root daemon's files are the way they are

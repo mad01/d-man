@@ -12,6 +12,7 @@ d-man is one Go module, `github.com/mad01/d-man`, under the MIT license. It is a
 - [Configuration](https://raw.githubusercontent.com/mad01/d-man/main/config.md): the routes file and the flags that override it
 - [Architecture](https://raw.githubusercontent.com/mad01/d-man/main/architecture.md): the packages, the proxy and how a request is routed
 - [Why d-man](https://raw.githubusercontent.com/mad01/d-man/main/why.md): the problem it solves and what it leaves out
+- [Releasing](https://raw.githubusercontent.com/mad01/d-man/main/docs/releasing.md): how a release is cut, and how to verify a download with cosign
 - [Security](https://raw.githubusercontent.com/mad01/d-man/main/SECURITY.md): how to report a vulnerability
 
 ## Operating docs
