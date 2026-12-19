@@ -20,7 +20,7 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/mad01/thismoon/services/d-man/internal/atomicfile"
+	"github.com/mad01/d-man/internal/atomicfile"
 )
 
 //go:embed assets

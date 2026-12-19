@@ -1,1 +1,5 @@
+# make build
 /d-man
+
+# The release build: tarball, checksums and the cosign bundle
+/dist/

@@ -14,8 +14,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/mad01/thismoon/services/d-man/internal/blockpage"
-	"github.com/mad01/thismoon/services/d-man/internal/config"
+	"github.com/mad01/d-man/internal/blockpage"
+	"github.com/mad01/d-man/internal/config"
 )
 
 type ctxKey int

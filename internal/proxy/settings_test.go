@@ -7,7 +7,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/mad01/thismoon/services/d-man/internal/config"
+	"github.com/mad01/d-man/internal/config"
 )
 
 // settingsFixture is a proxy with one configured host backed by a counting

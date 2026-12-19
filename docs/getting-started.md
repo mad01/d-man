@@ -1,24 +1,27 @@
 # Getting started
 
 This walks you from a fresh checkout to reaching a local service at
-`http://present.this/`. It assumes macOS and [t-man](https://github.com/mad01/thismoon/tree/main/tools/t-man)
-on your `PATH`.
+`http://present.this/`. It assumes macOS, Go at the version in `go.mod`, and
+[t-man](https://github.com/mad01/t-man) on your `PATH`.
 
 ## 1. Build and install
 
 ```bash
+git clone https://github.com/mad01/d-man.git
+cd d-man
 make install
 ```
 
 This builds `d-man`, copies it to `~/code/bin/d-man`, and codesigns it on
-macOS. Via ralph, `ralph up` does the same; the routes file is symlinked into
-place by the consuming machine's dotfiles overlay recipe.
+macOS. Via ralph, with this repo loaded as a recipe source named `d-man`,
+`ralph up` does the same (see `recipes/d-man/CLAUDE.md`). The recipe
+installs only the binary: the routes file comes from your own dotfiles.
 
 ## 2. Write the routes file
 
 `d-man` reads `~/.config/d-man/routes.toml` by default (a root daemon with no
-useful HOME falls back to `/etc/d-man/routes.toml`). Create it (the dotfiles
-recipe symlinks this from `recipes/d-man/routes.toml`):
+useful HOME falls back to `/etc/d-man/routes.toml`). Create it, or have your
+dotfiles symlink it into place:
 
 ```toml
 suffix = "this"
@@ -112,7 +115,7 @@ sudo d-man ca install
 
 The daemon pins each listed host to `127.0.0.1` and serves a local block page
 with a small minigame. Both `http://reddit.com` and `https://reddit.com` land on
-it — the daemon serves the page on `:80` and `:443` directly. List `www.` and
+it: the daemon serves the page on `:80` and `:443` directly. List `www.` and
 the bare domain separately; there is no wildcard.
 
 ## Upgrading

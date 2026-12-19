@@ -28,7 +28,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/mad01/thismoon/services/d-man/internal/atomicfile"
+	"github.com/mad01/d-man/internal/atomicfile"
 )
 
 // CommonName is the CA certificate's subject. `d-man ca uninstall` finds the

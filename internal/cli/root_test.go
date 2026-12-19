@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	dman "github.com/mad01/thismoon/services/d-man"
+	dman "github.com/mad01/d-man"
 )
 
 // none and only build the exists() seam resolveConfig probes the filesystem

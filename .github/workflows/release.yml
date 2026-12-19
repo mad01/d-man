@@ -1,0 +1,146 @@
+name: release
+
+on:
+  push:
+    branches:
+      - main
+  # Rebuild the assets of a release that already exists. Needed when the run
+  # that cut a release created it but skipped or failed the artifacts job.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "existing release tag, e.g. v0.10.4"
+        required: true
+        type: string
+
+# Two merges to main racing release-please can double-process the release PR.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+# Read-only by default; release-please and artifacts widen it per job.
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    name: release-please
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      prs_created: ${{ steps.release.outputs.prs_created }}
+      prs: ${{ steps.release.outputs.prs }}
+    steps:
+      # A GitHub App token, not GITHUB_TOKEN: its PRs trigger ci.yml, and no
+      # repo-wide Actions toggle is needed to let the workflow open PRs.
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          app-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+        id: release
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+
+  # Turns on auto-merge for the release PR this run opened or updated, so it
+  # lands once its required checks pass. The App token makes that merge a
+  # push this workflow sees, which cuts the tag. A job of its own, so a
+  # failure here never blocks artifacts in the same run.
+  release-pr-automerge:
+    name: release PR auto-merge
+    needs: release-please
+    if: needs.release-please.outputs.prs_created == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          app-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - name: Turn on auto-merge
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PRS: ${{ needs.release-please.outputs.prs }}
+        run: |
+          for pr in $(jq -r '.[].number' <<<"$PRS"); do
+            gh pr merge "$pr" --auto --squash --repo "$GITHUB_REPOSITORY"
+          done
+
+  artifacts:
+    name: darwin/arm64 artifacts
+    needs: release-please
+    # On workflow_dispatch release-please is skipped, and a skip cascades to
+    # every downstream job whose condition has no status function.
+    # !cancelled() stops the cascade; on push, the result and release_created
+    # checks keep a failed or release-less run from building anything.
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || (needs.release-please.result == 'success' && needs.release-please.outputs.release_created == 'true')) }}
+    # d-man is macOS only and ships darwin/arm64 only. Building natively on a
+    # macOS arm64 runner needs no cross-compile.
+    runs-on: macos-15
+    permissions:
+      contents: write # upload assets to the GitHub Release
+      id-token: write # cosign keyless signing via GitHub OIDC
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || needs.release-please.outputs.tag_name }}
+    steps:
+      - name: Check the tag names an existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$TAG' is not a vX.Y.Z tag"
+            exit 1
+          fi
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json tagName > /dev/null
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      # The ldflags set the same four buildinfo variables the Makefile sets,
+      # with the release values. checksums.txt covers the tarball, so one
+      # cosign verify-blob vouches for every asset of the release.
+      - name: Build the tarball
+        run: |
+          short_sha=$(git rev-parse --short HEAD)
+          buildinfo="github.com/mad01/d-man/internal/buildinfo"
+          ldflags="-X ${buildinfo}.Version=${TAG}-${short_sha}"
+          ldflags="$ldflags -X ${buildinfo}.Commit=$(git rev-parse HEAD)"
+          ldflags="$ldflags -X ${buildinfo}.Tag=${TAG}"
+          ldflags="$ldflags -X ${buildinfo}.BuildTime=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          mkdir -p dist
+          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 \
+            go build -trimpath -ldflags "$ldflags" -o dist/d-man ./cmd/d-man
+          tar -C dist -czf "dist/d-man_${TAG}_darwin_arm64.tar.gz" d-man
+          rm dist/d-man
+          cd dist && shasum -a 256 ./*.tar.gz > checksums.txt
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      # Verify with:
+      #   cosign verify-blob \
+      #     --bundle checksums.txt.bundle \
+      #     --certificate-identity 'https://github.com/mad01/d-man/.github/workflows/release.yml@refs/heads/main' \
+      #     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+      #     checksums.txt
+      - name: Sign checksums (keyless)
+        run: cosign sign-blob --yes --bundle dist/checksums.txt.bundle dist/checksums.txt
+
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$TAG" dist/*.tar.gz dist/checksums.txt dist/checksums.txt.bundle --clobber

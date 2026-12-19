@@ -8,7 +8,7 @@ spec:
   type: cli
   lifecycle: production
   owner: mad01
-  system: thismoon
+  system: d-man
   # d-man stays outside srt (docs/adr/0006, 2026-10-25 amendment).
   access:
     sandbox: none

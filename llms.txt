@@ -1,0 +1,31 @@
+# d-man
+
+> A local domain front door for macOS. d-man maps friendly hostnames such as `present.this` to services on localhost, with managed `/etc/hosts` entries and a reverse proxy on port 80, so you reach a service by name and not by port. It can also block hosts and show a block page for them.
+
+d-man is one Go module, `github.com/mad01/d-man`, under the MIT license. It is a single CLI that runs as a root launchd daemon. Builds target darwin/arm64 only. Build it from a checkout with `make build`, or let [ralph](https://github.com/mad01/ralph) install it from the recipe in this repo. The CLI prints its agent-facing docs with `d-man docs`.
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/mad01/d-man/main/README.md): what d-man does, how to build and install it, and how to debug it
+- [Getting started](https://raw.githubusercontent.com/mad01/d-man/main/docs/getting-started.md): first install, the routes file, and the first hostname
+- [Commands](https://raw.githubusercontent.com/mad01/d-man/main/docs/commands.md): every command and flag
+- [Configuration](https://raw.githubusercontent.com/mad01/d-man/main/config.md): the routes file and the flags that override it
+- [Architecture](https://raw.githubusercontent.com/mad01/d-man/main/architecture.md): the packages, the proxy and how a request is routed
+- [Why d-man](https://raw.githubusercontent.com/mad01/d-man/main/why.md): the problem it solves and what it leaves out
+- [Security](https://raw.githubusercontent.com/mad01/d-man/main/SECURITY.md): how to report a vulnerability
+
+## Operating docs
+
+- [d-man](https://raw.githubusercontent.com/mad01/d-man/main/operating.md): how `d-man` runs, where its config and state live, its failure modes and the first moves when it breaks
+
+## Recipe
+
+- [Setup](https://raw.githubusercontent.com/mad01/d-man/main/recipes/d-man/SETUP.md): the one-time step that registers the root daemon
+- [Recipe notes](https://raw.githubusercontent.com/mad01/d-man/main/recipes/d-man/CLAUDE.md): what the ralph recipe installs and how a dotfiles repo uses it as a recipe source
+
+## Decision records
+
+- [0006](https://raw.githubusercontent.com/mad01/d-man/main/docs/adr/0006-recipe-layering-and-platform-deps.md): two-layer recipes, and d-man as a platform foundation
+- [0009](https://raw.githubusercontent.com/mad01/d-man/main/docs/adr/0009-agent-facing-operating-docs.md): the operating doc and the `docs` and `doctor` commands
+- [0011](https://raw.githubusercontent.com/mad01/d-man/main/docs/adr/0011-config-conventions.md): where config lives and how the root daemon reads and writes files
+- [0035](https://raw.githubusercontent.com/mad01/d-man/main/docs/adr/0035-d-man-restarts-itself-when-its-binary-changes.md): d-man restarts itself when its binary changes

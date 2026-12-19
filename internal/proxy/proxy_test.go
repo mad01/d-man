@@ -7,7 +7,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/mad01/thismoon/services/d-man/internal/config"
+	"github.com/mad01/d-man/internal/config"
 )
 
 // alwaysUp is a Prober that reports every backend as live, for tests that

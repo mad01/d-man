@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mad01/thismoon/kit/doctor"
-	"github.com/mad01/thismoon/services/d-man/internal/proxy"
+	"github.com/mad01/d-man/internal/doctor"
+	"github.com/mad01/d-man/internal/proxy"
 )
 
 func TestProbeSettings(t *testing.T) {

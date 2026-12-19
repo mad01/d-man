@@ -2,8 +2,19 @@ BIN      ?= d-man
 PREFIX   ?= $(HOME)/code/bin
 DEST     := $(PREFIX)/$(BIN)
 
-COMPONENT := d-man
-include ../../buildinfo.mk
+# Build metadata injected into internal/buildinfo at link time. Every git
+# command falls back to an empty value outside a checkout, so a build from
+# `git archive` output still links.
+BUILDINFO_PKG := github.com/mad01/d-man/internal/buildinfo
+GIT_COMMIT    := $(shell git rev-parse --short HEAD 2>/dev/null || echo "dev")
+GIT_SHA       := $(shell git rev-parse HEAD 2>/dev/null)
+GIT_TAG       := $(shell git describe --tags --match 'v*' --abbrev=0 2>/dev/null)
+BUILD_TIME    := $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
+
+BUILDINFO_LDFLAGS := -X $(BUILDINFO_PKG).Version=$(GIT_COMMIT) \
+                     -X $(BUILDINFO_PKG).Commit=$(GIT_SHA) \
+                     -X $(BUILDINFO_PKG).Tag=$(GIT_TAG) \
+                     -X $(BUILDINFO_PKG).BuildTime=$(BUILD_TIME)
 
 .PHONY: build install resign clean test test-js tidy fmt lint
 

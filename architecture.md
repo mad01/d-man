@@ -9,7 +9,7 @@ d-man is the front door of the `.this` platform: one long-running process,
 each request to the right backend port by its `Host` header. Both listeners
 are loopback-only; d-man never exposes anything beyond the machine and never
 starts or supervises the backends it routes to (that is t-man's job). It has
-no `.this` address of its own — every `.this` request passes through it.
+no `.this` address of its own: every `.this` request passes through it.
 
 ## Structure
 
@@ -28,7 +28,17 @@ internal/atomicfile/ temp file + rename writer shared by profile, settings and t
                      working through a handle on the directory
 internal/tlsca/      local CA: persist the root, mint leaf certs for configured hosts only
 internal/blockpage/  embedded retro arcade served on blocked hosts (go:embed)
+internal/agentdoc/   operating doc rendering, error hints, docs and doctor commands
+internal/doctor/     runs the doctor checks
+internal/confdir/    XDG-aware config directory resolution
+internal/httpserve/  graceful server shutdown
+internal/notify/     best-effort event POST to the local events service
+internal/buildinfo/  build metadata injected by the Makefile
 ```
+
+The last six are copies of shared packages from the
+[thismoon](https://github.com/mad01/thismoon) repo, where the `.this`
+services and webkit live. d-man is its own module and links no thismoon code.
 
 d-man is not a webkit consumer: it serves no webkit-chromed page of its own
 and never links the kit. It answers `GET /__this/sites.json`, which webkit's
@@ -77,7 +87,7 @@ the user swaps for a symlink never redirects a root write.
 
 ## Storage
 
-- `/etc/hosts` — only the text between the `# >>> d-man managed >>>` and
+- `/etc/hosts`: only the text between the `# >>> d-man managed >>>` and
   `# <<< d-man managed <<<` markers; every other line is preserved.
 - `/etc/hosts.d-man.bak`: backup written before each change.
 - `~/.config/d-man/ca/`: block-page CA (`ca.pem`, root-owned `ca-key.pem`),
@@ -85,7 +95,7 @@ the user swaps for a symlink never redirects a root write.
 - `~/.config/d-man/routes.toml`: read by every command. Only `d-man profile`
   writes it, assembled from `routes.base.toml` and `blocklist.<name>.toml` in
   the same directory, with the active name recorded in `profile` there. The
-  config directory comes from `kit/confdir`, so `XDG_CONFIG_HOME` relocates
+  config directory comes from `internal/confdir`, so `XDG_CONFIG_HOME` relocates
   all of these paths.
 - `~/.config/d-man/ui-settings.json`: the UI settings document, beside the
   routes file (`--settings-file` moves it). Written by serve through a temp

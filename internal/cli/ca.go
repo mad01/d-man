@@ -8,8 +8,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/mad01/thismoon/kit/confdir"
-	"github.com/mad01/thismoon/services/d-man/internal/tlsca"
+	"github.com/mad01/d-man/internal/confdir"
+	"github.com/mad01/d-man/internal/tlsca"
 )
 
 // systemKeychain is where a machine-wide trusted root belongs; trusting a cert

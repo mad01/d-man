@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/mad01/thismoon/services/d-man/internal/atomicfile"
-	"github.com/mad01/thismoon/services/d-man/internal/config"
+	"github.com/mad01/d-man/internal/atomicfile"
+	"github.com/mad01/d-man/internal/config"
 )
 
 // fileMode is the mode of every file Switch writes. Nothing here is secret,
