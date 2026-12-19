@@ -9,7 +9,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/mad01/thismoon/services/d-man/internal/tlsca"
+	"github.com/mad01/d-man/internal/tlsca"
 )
 
 // fakeTrust replaces trustCert for the test, recording the path it was handed

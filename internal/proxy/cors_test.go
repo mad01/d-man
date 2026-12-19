@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/mad01/thismoon/services/d-man/internal/config"
+	"github.com/mad01/d-man/internal/config"
 )
 
 // TestSitesCORSAllowlist is the contract on the one endpoint d-man answers

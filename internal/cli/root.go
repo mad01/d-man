@@ -6,10 +6,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/mad01/thismoon/kit/agentdoc"
-	"github.com/mad01/thismoon/kit/confdir"
-	dman "github.com/mad01/thismoon/services/d-man"
-	"github.com/mad01/thismoon/services/d-man/internal/config"
+	dman "github.com/mad01/d-man"
+	"github.com/mad01/d-man/internal/agentdoc"
+	"github.com/mad01/d-man/internal/confdir"
+	"github.com/mad01/d-man/internal/config"
 )
 
 var (
@@ -84,7 +84,7 @@ func defaultConfig() string {
 // resolveConfig picks the routes file: DMAN_CONFIG when set, then the
 // per-user config path when the file exists, then the system /etc path when
 // that file exists, else the per-user path so error messages name the place
-// most users should create it. The per-user directory comes from kit/confdir,
+// most users should create it. The per-user directory comes from internal/confdir,
 // so XDG_CONFIG_HOME relocates it and the plain ~/.config default is
 // unchanged.
 func resolveConfig(env string, exists func(string) bool) (string, error) {

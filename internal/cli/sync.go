@@ -7,7 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/mad01/thismoon/services/d-man/internal/hosts"
+	"github.com/mad01/d-man/internal/hosts"
 )
 
 var syncCmd = &cobra.Command{

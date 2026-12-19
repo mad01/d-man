@@ -3,7 +3,7 @@ package dman
 import (
 	"testing"
 
-	"github.com/mad01/thismoon/kit/agentdoc/agentdoctest"
+	"github.com/mad01/d-man/internal/agentdoc/agentdoctest"
 )
 
 // TestOperatingDocRenders is the doc-can't-drift gate: the embedded template

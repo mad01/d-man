@@ -6,13 +6,18 @@ long-running daemon (Go, cobra) that installs to `~/code/bin/d-man`. d-man is
 a platform foundation of the `.this` stack: other recipes may take a hard
 `depends_on` on it (`docs/adr/0006`).
 
+d-man is its own Go module and repo. The `.this` services it routes to, and
+webkit, the web UI kit whose site picker and UI settings d-man answers for,
+live in the [thismoon](https://github.com/mad01/thismoon) repo. d-man links
+no thismoon code: the shared packages it needs are copies under `internal/`.
+
 ## Module layout
 
 ```
 d-man/
   operating.md           agent-facing operating doc, embedded via embed.go and
                          rendered by `d-man docs` from the facts in facts.go
-                         (kit/agentdoc; facts.go also holds the routes-file
+                         (internal/agentdoc; facts.go also holds the routes-file
                          path constants internal/cli resolves with and the
                          UI settings file name)
   cmd/d-man/
@@ -21,7 +26,7 @@ d-man/
     cli/                 cobra command tree: root, serve, sync, list, config, profile,
                          version, ca, docs
       root.go              flags (--config/DMAN_CONFIG, --hosts-file); the routes-file
-                           cascade, whose ~/.config leg resolves through kit/confdir
+                           cascade, whose ~/.config leg resolves through internal/confdir
                            (so XDG_CONFIG_HOME relocates it)
       serve.go             the daemon: reload loop, fsnotify watch, binary self-watch,
                            :80 proxy + :443 block-page TLS listener, the UI settings
@@ -50,7 +55,8 @@ d-man/
                            settings.go is the document, the value table and the
                            Store (open, read, patch, save); handler.go is GET/PATCH,
                            the same-origin check, content type and body cap;
-                           drift_test.go pins the table to the webkit source
+                           drift_test.go pins the table to a copy of the webkit
+                           source in testdata/webkit/
     atomicfile/           temp file + rename writer shared by profile, settings and
                            tlsca; every step after opening the directory goes
                            through its handle or the temp file's descriptor;
@@ -66,7 +72,21 @@ d-man/
                            blockpage_test.go); the kit (assets/arcade.js) steps
                            games at a fixed 60 a second, and arcade.test.mjs
                            runs it under node (make test-js)
-  Makefile               - part of module github.com/mad01/thismoon (no own go.mod)
+    agentdoc/             renders operating.md, the error hints and the doctor
+                           and docs commands (agentcli/); copied from thismoon
+    doctor/               runs the doctor checks; copied from thismoon
+    confdir/              config and state directory resolution, XDG-aware;
+                           copied from thismoon
+    httpserve/            server shutdown helper serve uses (UntilDone);
+                           copied from thismoon
+    notify/               best-effort event POST to the local events service;
+                           copied from thismoon
+    buildinfo/            build metadata the Makefile injects with -ldflags
+    adrcheck/             the decision-record pointer check (go test)
+  recipes/d-man/         the ralph recipe that builds and installs d-man
+  docs/adr/              decision records, numbered as in thismoon
+  go.mod                 module github.com/mad01/d-man, its own module
+  Makefile               build, install, test, lint; holds the buildinfo ldflags
 ```
 
 ## How it works
@@ -90,7 +110,7 @@ using a wildcard.
 `serve` also runs a second listener on `127.0.0.1:443` sharing the same handler.
 So a blocked host reaches the block page over **both** http and https (the
 `:443` listener mints a trusted leaf from `internal/tlsca`). No scheme
-redirect is involved — each port serves the page directly.
+redirect is involved: each port serves the page directly.
 
 The CA is system-trusted, so it signs only for names d-man answers:
 `reloadOnce` hands it `cfg.Hosts()` (route hosts plus block-list hosts, the
@@ -275,26 +295,57 @@ d-man docs                                # print the embedded operating doc: fa
   root with no user HOME, and the routes file's directory is the only user
   path it holds. The root daemon writes the file `0644`. The value table in
   `internal/settings` copies what the kit accepts (theme modes, palette
-  families, fonts, size bounds); `drift_test.go` reads the webkit source and
-  `webkit.Themes()` and fails when they part. The webkit import stays in that
-  test: d-man never links the kit.
+  families, fonts, size bounds); `drift_test.go` checks it against a pinned
+  copy of the webkit source in `internal/settings/testdata/webkit/`. The test
+  cannot see webkit change in thismoon: when it does, refresh the copy (the
+  test's header names the files and the commit) and fix what fails. d-man
+  never links the kit.
 - **`httputil.ReverseProxy` handles WebSocket upgrades natively**, so no
   custom Upgrade handling is needed.
-- **Events go through `kit/notify`** (async emit; the per-tool
-  `internal/notify` copy is gone, and so is the module-boundary argument that
-  justified it — everything here is one module now).
+- **Events go through `internal/notify`** (async emit, best effort).
 - **Version probe.** `d-man version -o json` returns the shared four-key
   build metadata object (`version`, `commit`, `tag`, `build_time`, every key
-  present and `""` when unknown) from `github.com/mad01/thismoon/buildinfo`,
-  the cross-tool convention `ralph` and `status` use to probe the build a
-  sibling tool is running. Plain `d-man version` stays a bare token. Unlike
-  the webkit-mounted services, d-man has no `GET /version` HTTP route — it's a
-  proxy/daemon, not a web UI.
+  present and `""` when unknown) from `internal/buildinfo`, the cross-tool
+  convention `ralph` and `status` use to probe the build a sibling tool is
+  running. Release tags are `v*`. Plain `d-man version` stays a bare token.
+  Unlike the webkit-mounted services, d-man has no `GET /version` HTTP route:
+  it's a proxy/daemon, not a web UI.
+- **Copied packages stay copies.** `internal/agentdoc`, `internal/doctor`,
+  `internal/confdir`, `internal/httpserve` and `internal/notify` came from
+  thismoon's `kit/`. Change them here as d-man needs; nothing syncs them
+  back.
+
+## Decision records
+
+The reason for a design decision is written once, in `docs/adr/NNNN-slug.md`.
+Code, docs and this file point at a record as `docs/adr/NNNN`. A record
+in another repo is its repo name and then `ADR-NNNN`.
+
+- Before you change code, open the record behind any pointer near it
+  (`docs/adr/NNNN`, or `ADR-NNNN` in older code), and check `docs/adr/`
+  for records whose Scope names the package.
+- A change that goes against a record stops for a question. A change
+  that extends or refines a decision amends its record in the same pull
+  request.
+- Most changes need no record and no pointer. A reason that two places
+  would repeat, or a decision that is hard to reverse, surprising and a
+  real trade-off, gets a record. A short reason for one spot stays a
+  comment.
+- `go test ./internal/adrcheck` fails on a pointer with no record and on a
+  record with no pointer. `go test ./...` runs it.
+
+The four records here (0006, 0009, 0011, 0035) were first written in the
+thismoon repo and keep the numbers they have there, so `thismoon ADR-0011`
+and `docs/adr/0011` name the same decision. A new record takes the next
+number above the highest, 0036.
 
 ## See also
 
 - Recipe: `recipes/d-man/recipe.toml` (+ `recipes/d-man/CLAUDE.md`): wave 0,
-  platform foundation (`docs/adr/0006`)
+  platform foundation (`docs/adr/0006`). Machines load it as a remote recipe
+  source named `d-man`.
 - Setup: `recipes/d-man/SETUP.md`: one-time daemon registration on a new machine
 - Docs: `docs/getting-started.md` (install to first request), `docs/commands.md`
   (every subcommand and flag)
+- `docs/adr/`: decision records. `docs/adr/0035`: why the recipe has no
+  restart stanza. `docs/adr/0011`: config paths and the root daemon's files.

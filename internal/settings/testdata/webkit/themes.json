@@ -1,0 +1,28 @@
+{
+  "families": [
+    {
+      "name": "default"
+    },
+    {
+      "name": "catppuccin"
+    },
+    {
+      "name": "gruvbox"
+    },
+    {
+      "name": "nord"
+    },
+    {
+      "name": "one"
+    },
+    {
+      "name": "rose-pine"
+    },
+    {
+      "name": "solarized"
+    },
+    {
+      "name": "tokyo-night"
+    }
+  ]
+}

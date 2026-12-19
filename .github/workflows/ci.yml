@@ -1,0 +1,110 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+# A new push to a PR cancels that PR's older run. Pushes to main key on the
+# commit, so every main commit keeps its run.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  go:
+    name: Lint, vet, test, build
+    # d-man is macOS only: it runs under launchd, writes /etc/hosts and trusts
+    # its CA through the macOS keychain, and releases ship darwin/arm64 only.
+    # CI runs where the binary runs.
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
+        with:
+          version: v2.15.0
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test ./...
+
+      # The block page's arcade kit runs under node's test runner.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Arcade kit tests
+        run: make test-js
+
+      - name: Build
+        run: go build ./...
+
+      # The Makefile build carries the buildinfo ldflags; a break there would
+      # pass go build ./... and still fail every install.
+      - name: make build
+        run: make build
+
+      # d-man serves the block page, and a tool that serves ships a doctor
+      # subcommand. Asking the built binary for it also catches a doctor that
+      # is written but never registered.
+      - name: d-man ships a doctor
+        run: ./d-man doctor --help > /dev/null
+
+  # llms.txt is the docs index agents and LLM crawlers read. A link to a moved
+  # file is dead, and the README and operating doc must always be in it.
+  llms:
+    name: llms.txt links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: llms.txt links resolve and cover README.md and operating.md
+        run: |
+          if [ ! -f llms.txt ]; then
+            echo "::error::llms.txt is missing"
+            exit 1
+          fi
+          # Links into this repo, raw or blob form, as repo-relative paths.
+          paths=$({ grep -oE 'mad01/d-man/(blob/)?main/[^)#[:space:]]+' llms.txt || true; } \
+            | sed -E 's#^mad01/d-man/(blob/)?main/##' | sort -u)
+          fail=0
+          for f in README.md operating.md; do
+            grep -qxF "$f" <<<"$paths" || { echo "::error file=llms.txt::${f} has no line in llms.txt"; fail=1; }
+          done
+          for p in $paths; do
+            [ -f "$p" ] || { echo "::error file=llms.txt::llms.txt links to ${p}, which does not exist"; fail=1; }
+          done
+          exit "$fail"
+
+  # One conclusion to wait on before a merge, and the one required check. A
+  # skipped job passes; a failed or cancelled one fails it.
+  ci-ok:
+    needs:
+      - go
+      - llms
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every needed job succeeded or was skipped
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          bad=$(echo "$NEEDS" | jq -r '[to_entries[]
+            | select(.value.result == "failure" or .value.result == "cancelled")
+            | .key] | join(", ")')
+          if [ -n "$bad" ]; then
+            echo "::error::failed or cancelled: $bad"
+            exit 1
+          fi

@@ -5,8 +5,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/mad01/thismoon/kit/confdir"
-	"github.com/mad01/thismoon/services/d-man/internal/profile"
+	"github.com/mad01/d-man/internal/confdir"
+	"github.com/mad01/d-man/internal/profile"
 )
 
 // statusArg prints the active profile like the bare command does. It keeps

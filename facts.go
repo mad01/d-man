@@ -4,15 +4,15 @@
 // the defaults the code actually uses (docs/adr/0009).
 package dman
 
-import "github.com/mad01/thismoon/kit/agentdoc"
+import "github.com/mad01/d-man/internal/agentdoc"
 
 // Component is the name d-man registers under in the shared config directory
-// (kit/confdir); Facts reports the same name.
+// (internal/confdir); Facts reports the same name.
 const Component = "d-man"
 
 // DefaultRoutesPath is the per-user routes file when --config and DMAN_CONFIG
 // are unset, and what the operating doc names. Setting XDG_CONFIG_HOME moves
-// the directory; the CLI resolves it through kit/confdir. The leading ~ is
+// the directory; the CLI resolves it through internal/confdir. The leading ~ is
 // expanded at runtime, never at build time.
 const DefaultRoutesPath = "~/.config/d-man/routes.toml"
 

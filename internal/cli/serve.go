@@ -17,14 +17,14 @@ import (
 	"github.com/fsnotify/fsnotify"
 	"github.com/spf13/cobra"
 
-	"github.com/mad01/thismoon/kit/confdir"
-	"github.com/mad01/thismoon/kit/httpserve"
-	"github.com/mad01/thismoon/kit/notify"
-	dman "github.com/mad01/thismoon/services/d-man"
-	"github.com/mad01/thismoon/services/d-man/internal/hosts"
-	"github.com/mad01/thismoon/services/d-man/internal/proxy"
-	"github.com/mad01/thismoon/services/d-man/internal/settings"
-	"github.com/mad01/thismoon/services/d-man/internal/tlsca"
+	dman "github.com/mad01/d-man"
+	"github.com/mad01/d-man/internal/confdir"
+	"github.com/mad01/d-man/internal/hosts"
+	"github.com/mad01/d-man/internal/httpserve"
+	"github.com/mad01/d-man/internal/notify"
+	"github.com/mad01/d-man/internal/proxy"
+	"github.com/mad01/d-man/internal/settings"
+	"github.com/mad01/d-man/internal/tlsca"
 )
 
 var (

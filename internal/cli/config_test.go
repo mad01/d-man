@@ -9,7 +9,7 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"github.com/mad01/thismoon/services/d-man/internal/config"
+	"github.com/mad01/d-man/internal/config"
 )
 
 // TestWriteEffectiveConfig pins the header status for each way a routes file

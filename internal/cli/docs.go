@@ -1,8 +1,8 @@
 package cli
 
 import (
-	"github.com/mad01/thismoon/kit/agentdoc/agentcli"
-	dman "github.com/mad01/thismoon/services/d-man"
+	dman "github.com/mad01/d-man"
+	"github.com/mad01/d-man/internal/agentdoc/agentcli"
 )
 
 func init() {

@@ -10,13 +10,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mad01/thismoon/kit/agentdoc/agentcli"
-	"github.com/mad01/thismoon/kit/doctor"
-	dman "github.com/mad01/thismoon/services/d-man"
-	"github.com/mad01/thismoon/services/d-man/internal/config"
-	"github.com/mad01/thismoon/services/d-man/internal/hosts"
-	"github.com/mad01/thismoon/services/d-man/internal/proxy"
-	"github.com/mad01/thismoon/services/d-man/internal/settings"
+	dman "github.com/mad01/d-man"
+	"github.com/mad01/d-man/internal/agentdoc/agentcli"
+	"github.com/mad01/d-man/internal/config"
+	"github.com/mad01/d-man/internal/doctor"
+	"github.com/mad01/d-man/internal/hosts"
+	"github.com/mad01/d-man/internal/proxy"
+	"github.com/mad01/d-man/internal/settings"
 )
 
 // proxyBaseURL is where doctor expects the running daemon: serve's default

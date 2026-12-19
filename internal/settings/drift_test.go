@@ -1,20 +1,28 @@
 package settings
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
 	"strconv"
 	"testing"
-
-	"github.com/mad01/thismoon/webkit"
 )
 
-// kitSource is the kit's TypeScript source, read as text: the value table
-// copies what the kit accepts, and these tests fail when the kit moves.
-// The webkit import stays in tests only; d-man never links the kit.
-var kitSource = filepath.Join("..", "..", "..", "..", "webkit", "src")
+// kitSource is a pinned copy of the kit facts the value table copies, read as
+// text. The kit (webkit) lives in github.com/mad01/thismoon; the copy is from
+// commit aeeedb50fcec:
+//
+//   - webkit.ts: the storage keys and FONT_STACKS, lines 49-63 of webkit/src/webkit.ts
+//   - size.ts: webkit/src/size.ts
+//   - themes.json: the family names in webkit/dist/themes.json, which
+//     webkit.Themes() returns, taken with
+//     jq '{families: [.families[] | {name}]}' webkit/dist/themes.json
+//
+// These tests catch a table that no longer matches the copy. They cannot see
+// the kit change: when it does, refresh the copy and fix what fails.
+var kitSource = filepath.Join("testdata", "webkit")
 
 func readKit(t *testing.T, name string) string {
 	t.Helper()
@@ -26,12 +34,20 @@ func readKit(t *testing.T, name string) string {
 }
 
 func TestFamiliesMatchKit(t *testing.T) {
+	var themes struct {
+		Families []struct {
+			Name string `json:"name"`
+		} `json:"families"`
+	}
+	if err := json.Unmarshal([]byte(readKit(t, "themes.json")), &themes); err != nil {
+		t.Fatalf("parse themes.json: %v", err)
+	}
 	var kit []string
-	for _, theme := range webkit.Themes() {
-		kit = append(kit, theme.Name)
+	for _, family := range themes.Families {
+		kit = append(kit, family.Name)
 	}
 	if !slices.Equal(families, kit) {
-		t.Errorf("families = %v, webkit.Themes() names = %v", families, kit)
+		t.Errorf("families = %v, kit family names = %v", families, kit)
 	}
 }
 

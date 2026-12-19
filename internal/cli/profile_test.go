@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mad01/thismoon/services/d-man/internal/profile"
+	"github.com/mad01/d-man/internal/profile"
 )
 
 // TestProfileLongNamesTheFiles keeps the help text in step with the file

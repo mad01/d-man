@@ -11,7 +11,7 @@ These apply to every subcommand.
 | Flag | Env | Default | Description |
 |------|-----|---------|-------------|
 | `--config` | `DMAN_CONFIG` | `~/.config/d-man/routes.toml`, then `/etc/d-man/routes.toml` | Path to the routes file, first existing path wins. `XDG_CONFIG_HOME` relocates the per-user path. A leading `~` is expanded. |
-| `--hosts-file` | — | `/etc/hosts` | Hosts file to sync the managed block into. Override it to dry-run against a temp file. |
+| `--hosts-file` | _(none)_ | `/etc/hosts` | Hosts file to sync the managed block into. Override it to dry-run against a temp file. |
 
 ## serve
 
@@ -222,7 +222,7 @@ d-man version -o json
 {
   "version": "98b59d9",
   "commit": "98b59d992678fdf3b67f3e32911fae98d73165b2",
-  "tag": "d-man/v0.3.1",
+  "tag": "v0.3.1",
   "build_time": "2026-08-13T19:47:36Z"
 }
 ```

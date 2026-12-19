@@ -30,9 +30,34 @@ fail-safe writer/proxy design.
 
 ## Install
 
+### Requirements
+
+- macOS (the daemon runs under launchd)
+- Go at the version in `go.mod`, to build from source
+- [t-man](https://github.com/mad01/t-man) on your `PATH`, to register the
+  root daemon once
+
+### Build from source
+
 ```bash
+git clone https://github.com/mad01/d-man.git
+cd d-man
+
+make build     # ./d-man
 make install   # builds and installs ~/code/bin/d-man (codesigned on macOS)
 ```
+
+`make build` writes the binary to the repo root as `./d-man`. `make install`
+copies it to `~/code/bin` and re-signs it on macOS, which recent macOS
+releases require for a copied Go binary to launch.
+
+### With ralph
+
+On a machine managed by [ralph](https://github.com/mad01/ralph), the recipe
+in `recipes/d-man/` builds and installs d-man. Load this repo as a remote
+recipe source named `d-man`; [the recipe's `CLAUDE.md`](recipes/d-man/CLAUDE.md)
+shows the stanza. The recipe installs only the binary: the routes file and
+any block lists come from your own dotfiles.
 
 See [`docs/getting-started.md`](docs/getting-started.md) for the full
 walkthrough, install to first request.
@@ -41,7 +66,7 @@ walkthrough, install to first request.
 
 `d-man serve` is the long-running daemon. Binding `:80` and writing `/etc/hosts`
 both need root, so it runs as a root launchd daemon via t-man. This is a
-one-time, explicit step (see [`recipes/d-man/SETUP.md`](../../recipes/d-man/SETUP.md)):
+one-time, explicit step (see [`recipes/d-man/SETUP.md`](recipes/d-man/SETUP.md)):
 
 ```bash
 sudo t-man --daemon add --name d-man -- \
@@ -92,6 +117,9 @@ grep 'present.this' /etc/hosts
 See [`docs/commands.md`](docs/commands.md) for every subcommand in detail.
 
 ## Endpoints
+
+d-man answers two paths itself, for webkit, the web UI kit of the `.this`
+services in the [thismoon](https://github.com/mad01/thismoon) repo.
 
 - `GET /__this/sites.json`: navigable site list as JSON for the webkit ⌘K
   picker, live-filtered to backends currently responding (any configured
@@ -221,7 +249,7 @@ make tidy    # go mod tidy
 ```
 
 See [`CLAUDE.md`](CLAUDE.md) for the module layout and design rationale, and
-[`recipes/d-man/SETUP.md`](../../recipes/d-man/SETUP.md) for first-time setup
+[`recipes/d-man/SETUP.md`](recipes/d-man/SETUP.md) for first-time setup
 on a new machine.
 
 ## Docs
@@ -230,3 +258,5 @@ on a new machine.
 - [operating](operating.md): runtime behavior, failure modes, first moves
 - [why](why.md): why this component exists
 - [config](config.md): configuration reference
+- [decision records](docs/adr/): why the recipe, the config paths and the
+  root daemon's files are the way they are

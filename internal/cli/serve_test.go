@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mad01/thismoon/services/d-man/internal/config"
-	"github.com/mad01/thismoon/services/d-man/internal/hosts"
-	"github.com/mad01/thismoon/services/d-man/internal/tlsca"
+	"github.com/mad01/d-man/internal/config"
+	"github.com/mad01/d-man/internal/hosts"
+	"github.com/mad01/d-man/internal/tlsca"
 )
 
 // TestReloadLimitsCertificatesToConfiguredHosts drives serve's reload path on

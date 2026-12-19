@@ -20,7 +20,7 @@ import (
 	"sync"
 	"syscall"
 
-	"github.com/mad01/thismoon/services/d-man/internal/atomicfile"
+	"github.com/mad01/d-man/internal/atomicfile"
 )
 
 // Version is the document version d-man reads and writes.
@@ -30,7 +30,7 @@ const Version = 1
 // nothing in it is secret.
 const fileMode = 0o644
 
-// The kit's font-size bounds in px (webkit/src/size.ts).
+// The kit's font-size bounds in px (webkit/src/size.ts in thismoon).
 const (
 	sizeMin = 12
 	sizeMax = 24
@@ -43,7 +43,7 @@ var families = []string{
 }
 
 // fonts are the font names the kit's font picker offers (FONT_STACKS in
-// webkit/src/webkit.ts).
+// webkit/src/webkit.ts in thismoon).
 var fonts = []string{"Fira Code", "Inter", "Lexend", "Work Sans"}
 
 // valueTable maps each stored key to the check its value must pass.
