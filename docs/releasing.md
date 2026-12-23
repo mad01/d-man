@@ -84,8 +84,10 @@ The workflows depend on this repo configuration:
   settings and in the `main` ruleset.
 - `ci-ok` is the one required check on `main`. It fails when any CI job
   fails, so the ruleset names it and nothing else.
-- Two release secrets under Settings, Secrets and variables, Actions:
-  `RELEASE_APP_ID` and `RELEASE_APP_PRIVATE_KEY`. release-please runs on a
+- Two release secrets in the `release` environment (Settings, Environments):
+  `RELEASE_APP_ID` and `RELEASE_APP_PRIVATE_KEY`. The environment runs from
+  `main` only, so a workflow on another branch cannot read the key.
+  release-please runs on a
   token minted per run from a GitHub App, not on `GITHUB_TOKEN`. The default
   token cannot open PRs without a repo-wide Actions toggle, and PRs it opens
   never run `ci.yml`. The minted token expires within the hour.
@@ -102,7 +104,8 @@ To set up the App (again, if it is ever lost):
 3. Note the App ID and generate a private key (a `.pem` file).
 4. Install the App on this repo only.
 5. Store the App ID as `RELEASE_APP_ID` and the whole `.pem`, `BEGIN` and
-   `END` lines included, as `RELEASE_APP_PRIVATE_KEY`.
+   `END` lines included, as `RELEASE_APP_PRIVATE_KEY`. Both are secrets of
+   the `release` environment, not of the repo.
 
 ## Where release-please starts
 
