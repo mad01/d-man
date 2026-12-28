@@ -42,7 +42,7 @@ jobs:
       # The block page's arcade kit runs under node's test runner.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
 
       - name: Arcade kit tests
         run: make test-js
