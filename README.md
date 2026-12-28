@@ -51,6 +51,20 @@ make install   # builds and installs ~/code/bin/d-man (codesigned on macOS)
 copies it to `~/code/bin` and re-signs it on macOS, which recent macOS
 releases require for a copied Go binary to launch.
 
+### With mise
+
+[mise](https://mise.jdx.dev) installs the released binary, macOS arm64 only:
+
+```bash
+mise use -g github:mad01/d-man
+```
+
+mise installs the binary and nothing else. You still write a routes file and
+register the root daemon once with t-man, as [Usage](#usage) shows. In that
+command, replace `$HOME/code/bin/d-man` with
+`$HOME/.local/share/mise/installs/github-mad01-d-man/latest/d-man`, a path that
+stays the same across upgrades.
+
 ### With ralph
 
 On a machine managed by [ralph](https://github.com/mad01/ralph), the recipe
