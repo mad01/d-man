@@ -91,8 +91,8 @@ The workflows depend on this repo configuration:
   token minted per run from a GitHub App, not on `GITHUB_TOKEN`. The default
   token cannot open PRs without a repo-wide Actions toggle, and PRs it opens
   never run `ci.yml`. The minted token expires within the hour.
-- Dependabot security updates on: `.github/dependabot.yml` turns version
-  updates off, so security updates are the only PRs it opens.
+- Dependabot security updates on. `.github/dependabot.yml` adds weekly version
+  updates, one grouped PR per ecosystem, at least three days after a release.
 - Private vulnerability reporting on: `SECURITY.md` sends reports there.
 
 To set up the App (again, if it is ever lost):
