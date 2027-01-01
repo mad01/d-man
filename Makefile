@@ -16,7 +16,7 @@ BUILDINFO_LDFLAGS := -X $(BUILDINFO_PKG).Version=$(GIT_COMMIT) \
                      -X $(BUILDINFO_PKG).Tag=$(GIT_TAG) \
                      -X $(BUILDINFO_PKG).BuildTime=$(BUILD_TIME)
 
-.PHONY: build install resign clean test test-js tidy fmt lint
+.PHONY: build install resign clean test test-js tidy fmt lint check
 
 build:
 	go build -ldflags "$(BUILDINFO_LDFLAGS)" -o $(BIN) ./cmd/d-man
@@ -60,3 +60,6 @@ lint:
 
 clean:
 	rm -f $(BIN)
+
+# The gate: a change is done when this passes after the last edit.
+check: build test lint
