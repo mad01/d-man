@@ -1,6 +1,6 @@
 # d-man
 
-![d-man: a front door for your local services. A pixel art red door in a doorman's cap stands by a signpost.](docs/banner.png)
+![d-man: a front door for your local services. A hand-drawn style red door in a doorman's cap points at a signpost.](docs/banner.png)
 
 A local domain front door for macOS. Map friendly hostnames to localhost
 services so you reach them by name on port 80 instead of remembering ports:
