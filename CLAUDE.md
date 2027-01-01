@@ -185,10 +185,14 @@ A bad `routes.toml` edit is logged and ignored; the previous good routes +
 ## Build / install / test
 
 ```bash
+make check                     # build, test (Go and node) and lint: the gate
 make build && make install     # ~/code/bin/d-man, codesigned ("mad01 Local Signing" when present)
 go test ./...
 make test-js                   # the arcade kit's node tests (make test runs both)
 ```
+
+A change is done when `make check` passes after the last edit. Report its last
+lines and its exit code.
 
 ## HTTP API
 
