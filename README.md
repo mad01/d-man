@@ -262,6 +262,7 @@ sudo d-man ca install      # generate the CA if needed and trust it
 make test    # go test ./..., then the arcade kit's node tests (make test-js)
 make build   # ./d-man
 make tidy    # go mod tidy
+make llms    # check the links in llms.txt
 ```
 
 See [`CLAUDE.md`](CLAUDE.md) for the module layout and design rationale, and
